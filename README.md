@@ -94,7 +94,8 @@ status:      Open to impactful SWE / AI-ML roles & collaborations</code></pre>
 ### `// recent_logs`
 
 <!--START_SECTION:recent_logs-->
-<pre><code>[SYNC] Waiting for first GitHub Actions run (.github/workflows/recent-logs.yml)...</code></pre>
+<pre><code>[2026-12-19] STAR    -&gt; wSubham/wSubham
+[2026-12-19] STAR    -&gt; wSubham/AI-Weapon-Detection-and-Multi-Camera-Surveillance</code></pre>
 <!--END_SECTION:recent_logs-->
 
 ---
