@@ -1,7 +1,7 @@
 <div align="center">
 
   <!-- Custom Monochrome Computer Vision Header Banner -->
-  <img src="./assets/banner.png" alt="Subham Das — AI & ML Engineer // Computer Vision" width="100%" />
+  <img src="./assets/banner.gif" alt="Subham Das — AI & ML Engineer // Computer Vision" width="100%" />
 
   <br/><br/>
 
