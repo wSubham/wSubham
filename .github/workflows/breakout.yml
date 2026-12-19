@@ -1,55 +1,110 @@
-name: Generate Monochrome Breakout Graph
+name: Update Recent Activity Logs
 
 on:
   schedule:
-    - cron: "0 0 * * *"
-  workflow_dispatch:
+    - cron: "0 */6 * * *" # Refreshes every 6 hours
+  workflow_dispatch:       # Lets you trigger it manually
 
 jobs:
-  generate-breakout:
+  update-logs:
     permissions:
       contents: write
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate Dark Mode Monochrome Breakout
-        uses: cyprieng/github-breakout@v1.2.4
-        with:
-          github_username: ${{ github.repository_owner }}
-          output_path: ./output/
-          enable_ghost_bricks: false
-          paddle_color: "#FFFFFF"
-          ball_color: "#FFFFFF"
-          bricks_colors: "#161B22,#30363D,#6E7681,#B1BAC4,#FFFFFF"
-
-      - name: Save Dark SVG
+      - name: Fetch recent GitHub events & update README
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_USER: ${{ github.repository_owner }}
         run: |
-          mkdir -p assets
-          mv output/custom.svg assets/breakout-dark.svg
-          rm -rf output
+          python3 - << 'EOF'
+          import html, json, os, re, urllib.request
 
-      - name: Generate Light Mode Monochrome Breakout
-        uses: cyprieng/github-breakout@v1.2.4
-        with:
-          github_username: ${{ github.repository_owner }}
-          output_path: ./output/
-          enable_ghost_bricks: false
-          paddle_color: "#0D1117"
-          ball_color: "#0D1117"
-          bricks_colors: "#E6E9ED,#B1BAC4,#6E7681,#30363D,#0D1117"
+          user = os.environ["GH_USER"]
+          token = os.environ["GH_TOKEN"]
+          url = f"https://api.github.com/users/{user}/events/public?per_page=40"
+          req = urllib.request.Request(
+              url,
+              headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": f"Bearer {token}",
+                  "User-Agent": "recent-logs-updater",
+              },
+          )
+          with urllib.request.urlopen(req, timeout=20) as resp:
+              events = json.loads(resp.read().decode("utf-8"))
 
-      - name: Save Light SVG & Clean Up
-        run: |
-          mv output/custom.svg assets/breakout-light.svg
-          rm -rf output assets/breakout-monochrome.svg
+          def format_event(ev):
+              date = ev.get("created_at", "")[:10]
+              repo = ev.get("repo", {}).get("name", "")
+              etype = ev.get("type", "")
+              payload = ev.get("payload", {})
 
-      - name: Commit and push
+              if etype == "PushEvent":
+                  commits = payload.get("commits", [])
+                  if repo.lower() == f"{user}/{user}".lower() and commits:
+                      msgs = [c.get("message", "") for c in commits]
+                      if all(m.startswith("chore: update") for m in msgs):
+                          return None
+                  count = payload.get("size") or len(commits) or 1
+                  unit = "commit" if count == 1 else "commits"
+                  return f"[{date}] PUSH    -> {repo} ({count} {unit})"
+              if etype == "CreateEvent":
+                  ref_type = payload.get("ref_type", "repo")
+                  return f"[{date}] CREATE  -> {repo} ({ref_type})"
+              if etype == "PullRequestEvent":
+                  action = payload.get("action", "updated")
+                  return f"[{date}] PR      -> {action} in {repo}"
+              if etype == "IssuesEvent":
+                  action = payload.get("action", "updated")
+                  return f"[{date}] ISSUE   -> {action} in {repo}"
+              if etype == "WatchEvent":
+                  return f"[{date}] STAR    -> {repo}"
+              if etype == "ForkEvent":
+                  return f"[{date}] FORK    -> {repo}"
+              if etype == "ReleaseEvent":
+                  tag = payload.get("release", {}).get("tag_name", "release")
+                  return f"[{date}] RELEASE -> {repo} ({tag})"
+              return None
+
+          lines = []
+          for ev in events:
+              line = format_event(ev)
+              if line and line not in lines:
+                  lines.append(line)
+              if len(lines) == 5:
+                  break
+
+          if not lines:
+              lines = ["[IDLE] No recent public events recorded yet."]
+
+          block = (
+              "<!--START_SECTION:recent_logs-->\n"
+              "<pre><code>" + html.escape("\n".join(lines)) + "</code></pre>\n"
+              "<!--END_SECTION:recent_logs-->"
+          )
+
+          with open("README.md", "r", encoding="utf-8") as f:
+              readme = f.read()
+
+          updated = re.sub(
+              r"<!--START_SECTION:recent_logs-->.*?<!--END_SECTION:recent_logs-->",
+              lambda _: block,
+              readme,
+              flags=re.S,
+          )
+
+          with open("README.md", "w", encoding="utf-8") as f:
+              f.write(updated)
+          EOF
+
+      - name: Commit updated README
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A assets/
-          git commit -m "chore: update monochrome breakout graphs" || echo "No changes"
+          git diff --quiet README.md && echo "No changes" && exit 0
+          git add README.md
+          git commit -m "chore: update recent activity logs"
           git push
