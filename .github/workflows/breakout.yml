@@ -2,8 +2,8 @@ name: Generate Monochrome Breakout Graph
 
 on:
   schedule:
-    - cron: "0 0 * * *" # Updates daily
-  workflow_dispatch:    # Lets you trigger it manually
+    - cron: "0 0 * * *"
+  workflow_dispatch:
 
 jobs:
   generate-breakout:
@@ -15,24 +15,41 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate Breakout SVGs
+      - name: Generate Dark Mode Monochrome Breakout
         uses: cyprieng/github-breakout@v1.2.4
         with:
           github_username: ${{ github.repository_owner }}
           output_path: ./output/
+          enable_ghost_bricks: false
           paddle_color: "#FFFFFF"
           ball_color: "#FFFFFF"
           bricks_colors: "#161B22,#30363D,#6E7681,#B1BAC4,#FFFFFF"
 
-      - name: Move SVG to assets
+      - name: Save Dark SVG
         run: |
           mkdir -p assets
-          mv output/custom.svg assets/breakout-monochrome.svg
+          mv output/custom.svg assets/breakout-dark.svg
+          rm -rf output
+
+      - name: Generate Light Mode Monochrome Breakout
+        uses: cyprieng/github-breakout@v1.2.4
+        with:
+          github_username: ${{ github.repository_owner }}
+          output_path: ./output/
+          enable_ghost_bricks: false
+          paddle_color: "#0D1117"
+          ball_color: "#0D1117"
+          bricks_colors: "#E6E9ED,#B1BAC4,#6E7681,#30363D,#0D1117"
+
+      - name: Save Light SVG & Clean Up
+        run: |
+          mv output/custom.svg assets/breakout-light.svg
+          rm -rf output assets/breakout-monochrome.svg
 
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/breakout-monochrome.svg
-          git commit -m "chore: update monochrome breakout graph" || echo "No changes"
+          git add -A assets/
+          git commit -m "chore: update monochrome breakout graphs" || echo "No changes"
           git push
