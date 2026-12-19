@@ -1,0 +1,38 @@
+name: Generate Monochrome Breakout Graph
+
+on:
+  schedule:
+    - cron: "0 0 * * *" # Updates daily
+  workflow_dispatch:    # Lets you trigger it manually
+
+jobs:
+  generate-breakout:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate Breakout SVGs
+        uses: cyprieng/github-breakout@v1.2.4
+        with:
+          github_username: ${{ github.repository_owner }}
+          output_path: ./output/
+          paddle_color: "#FFFFFF"
+          ball_color: "#FFFFFF"
+          bricks_colors: "#161B22,#30363D,#6E7681,#B1BAC4,#FFFFFF"
+
+      - name: Move SVG to assets
+        run: |
+          mkdir -p assets
+          mv output/custom.svg assets/breakout-monochrome.svg
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add assets/breakout-monochrome.svg
+          git commit -m "chore: update monochrome breakout graph" || echo "No changes"
+          git push
