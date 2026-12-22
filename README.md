@@ -47,7 +47,7 @@ status:      Open to impactful SWE / AI-ML roles & collaborations</code></pre>
   <a href="https://github.com/wSubham/Finger-Talk"><img width="48%" src="https://github-readme-stats.vercel.app/api/pin/?username=wSubham&repo=Finger-Talk&bg_color=0D1117&border_color=30363D&title_color=FFFFFF&text_color=C9D1D9&icon_color=FFFFFF" alt="Indian Sign Language to Text and Speech Translation" /></a>
   <a href="https://github.com/wSubham/Entertainment-Recommendation-System"><img width="48%" src="https://github-readme-stats.vercel.app/api/pin/?username=wSubham&repo=Entertainment-Recommendation-System&bg_color=0D1117&border_color=30363D&title_color=FFFFFF&text_color=C9D1D9&icon_color=FFFFFF" alt="TuneFlix AI Music and Movie Recommendation System" /></a>
   <br/>
-  <a href="https://github.com/wSubham/wSubham.github.io"><img width="48%" src="https://github-readme-stats.vercel.app/api/pin/?username=wSubham&repo=wSubham.github.io&bg_color=0D1117&border_color=30363D&title_color=FFFFFF&text_color=C9D1D9&icon_color=FFFFFF" alt="Personal Portfolio Website" /></a>
+  <a href="https://github.com/wSubham/portfolio-archive"><img width="48%" src="https://github-readme-stats.vercel.app/api/pin/?username=wSubham&repo=portfolio-archive&bg_color=0D1117&border_color=30363D&title_color=FFFFFF&text_color=C9D1D9&icon_color=FFFFFF" alt="Portfolio Archive" /></a>
   <a href="https://github.com/wSubham/QR_Stream"><img width="48%" src="https://github-readme-stats.vercel.app/api/pin/?username=wSubham&repo=QR_Stream&bg_color=0D1117&border_color=30363D&title_color=FFFFFF&text_color=C9D1D9&icon_color=FFFFFF" alt="QR_Stream" /></a>
 </div>
 
