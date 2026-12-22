@@ -94,10 +94,11 @@ status:      Open to impactful SWE / AI-ML roles & collaborations</code></pre>
 ### `// recent_logs`
 
 <!--START_SECTION:recent_logs-->
-<pre><code>[2026-12-19] PUSH    -&gt; wSubham/wSubham (1 commit)
+<pre><code>[2026-12-21] STAR    -&gt; wSubham/Finger-Talk
+[2026-12-21] STAR    -&gt; wSubham/achievements
+[2026-12-19] PUSH    -&gt; wSubham/wSubham (1 commit)
 [2026-12-19] CREATE  -&gt; wSubham/wSubham (branch)
-[2026-12-19] STAR    -&gt; wSubham/wSubham
-[2026-12-19] STAR    -&gt; wSubham/AI-Weapon-Detection-and-Multi-Camera-Surveillance</code></pre>
+[2026-12-19] STAR    -&gt; wSubham/wSubham</code></pre>
 <!--END_SECTION:recent_logs-->
 
 ---
